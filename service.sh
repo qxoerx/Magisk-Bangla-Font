@@ -9,13 +9,6 @@ MAX_LOG_SIZE=$((5 * 1024 * 1024)) # 5 MB
 MAX_LOG_FILES=3                   # Keep up to 3 archived logs
 MAX_LOG_AGE_DAYS=7                # Delete logs older than 7 days
 
-# Facebook app package names
-FACEBOOK_APPS="com.facebook.orca com.facebook.katana com.facebook.lite com.facebook.mlite"
-
-# GMS font services
-GMS_FONT_PROVIDER="com.google.android.gms/com.google.android.gms.fonts.provider.FontsProvider"
-GMS_FONT_UPDATER="com.google.android.gms/com.google.android.gms.fonts.update.UpdateSchedulerService"
-
 # Bangla Fonts
 BENGALI_FONTS=(
 	"$MODPATH/system/fonts/NotoSansBengaliUI-VF.ttf"
@@ -25,7 +18,6 @@ BENGALI_FONTS=(
 
 # Paths for cleanup
 DATA_FONTS_DIR="/data/fonts"
-GMS_FONTS_DIR="/data/data/com.google.android.gms/files/fonts/opentype"
 
 # Ensure the log directory exists
 mkdir -p "$MODPATH"
@@ -62,7 +54,7 @@ service_exists() {
 
 # Log script header
 log "================================================"
-log "Anek Bangla Font service.sh Script"
+log "Custom Bangla Font service.sh Script"
 log "Brand: $(getprop ro.product.brand)"
 log "Device: $(getprop ro.product.model)"
 log "Android Version: $(getprop ro.build.version.release)"
@@ -80,30 +72,17 @@ done
 
 log "INFO: Service started."
 
-# Replace in-app emoji fonts
+# Function to replace Bengali fonts
 replace_bangla_fonts() {
 	log "INFO: Starting emoji replacement process..."
 
-	# # Check if the source emoji font exists
-	# if [ ! -f "$MODPATH/system/fonts/NotoColorEmoji.ttf" ]; then
-	#     log "ERROR: Source emoji font not found. Skipping replacement."
-	#     return
-	# fi
-	# Check if all three Bengali fonts exist
+	# Check if source Bengali fonts exist
 	for FONT in "${BENGALI_FONTS[@]}"; do
 		if [ ! -f "$FONT" ]; then
 			log "ERROR: Source Bengali font not found: $(basename "$FONT"). Skipping replacement."
 			return
 		fi
 	done
-
-	# Find all .ttf files containing "Emoji" in their names
-	EMOJI_FONTS=$(find /data/data -iname "*emoji*.ttf" -print)
-
-	if [ -z "$EMOJI_FONTS" ]; then
-		log "INFO: No emoji fonts found to replace. Skipping."
-		return
-	fi
 
 	# Replace Bengali fonts
 	for FONT in "${BENGALI_FONTS[@]}"; do
@@ -126,65 +105,6 @@ replace_bangla_fonts() {
 }
 
 replace_bangla_fonts
-
-# # Force-stop Facebook apps after all replacements are done
-# log "INFO: Force-stopping apps..."
-# for app in $FACEBOOK_APPS; do
-# 	if ! am force-stop "$app"; then
-# 		log "ERROR: Failed to force-stop app: $app"
-# 	else
-# 		log "INFO: Successfully force-stopped app: $app"
-# 	fi
-# done
-
-# # Add a delay to allow the system to process the changes
-# sleep 2
-
-# # Disable GMS font services if they exist
-# if service_exists "$GMS_FONT_PROVIDER"; then
-# 	log "INFO: Disabling GMS font provider: $GMS_FONT_PROVIDER"
-# 	if ! pm disable "$GMS_FONT_PROVIDER"; then
-# 		log "ERROR: Failed to disable GMS font provider: $GMS_FONT_PROVIDER"
-# 	else
-# 		log "INFO: Successfully disabled GMS font provider: $GMS_FONT_PROVIDER"
-# 	fi
-# else
-# 	log "INFO: GMS font provider not found: $GMS_FONT_PROVIDER"
-# fi
-
-# if service_exists "$GMS_FONT_UPDATER"; then
-# 	log "INFO: Disabling GMS font updater: $GMS_FONT_UPDATER"
-# 	if ! pm disable "$GMS_FONT_UPDATER"; then
-# 		log "ERROR: Failed to disable GMS font updater: $GMS_FONT_UPDATER"
-# 	else
-# 		log "INFO: Successfully disabled GMS font updater: $GMS_FONT_UPDATER"
-# 	fi
-# else
-# 	log "INFO: GMS font updater not found: $GMS_FONT_UPDATER"
-# fi
-
-# # Clean up leftover font files
-# log "INFO: Cleaning up leftover font files..."
-# if [ -d "$DATA_FONTS_DIR" ]; then
-# 	if ! rm -rf "$DATA_FONTS_DIR"; then
-# 		log "ERROR: Failed to clean up directory: $DATA_FONTS_DIR"
-# 	else
-# 		log "INFO: Successfully cleaned up directory: $DATA_FONTS_DIR"
-# 	fi
-# else
-# 	log "INFO: Directory not found: $DATA_FONTS_DIR"
-# fi
-
-# # Commented out the deletion of .ttf files in the opentype directory (still need testing)
-# # if [ -d "$GMS_FONTS_DIR" ]; then
-# #     if ! rm -rf "$GMS_FONTS_DIR"/*ttf; then
-# #         log "ERROR: Failed to clean up ttf files in directory: $GMS_FONTS_DIR"
-# #     else
-# #         log "INFO: Successfully cleaned up ttf files in directory: $GMS_FONTS_DIR"
-# #     fi
-# # else
-# #     log "INFO: Directory not found: $GMS_FONTS_DIR"
-# # fi
 
 log "INFO: Service completed."
 log "================================================"

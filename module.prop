@@ -1,7 +1,7 @@
 id=bn_font
-name=Anek Bangla Font
+name=Custom Bangla Font
 version=v1.0.0
 versionCode=10000
-author=Safwan Ehfaz Saad
+author=qxoerx
 description=Systemlessly replaces Bangla font with Any Bangla font
-updateJson=https://raw.githubusercontent.com/safwanehfaz/Magisk-Bangla-Font/main/updater.json
+updateJson=https://raw.githubusercontent.com/qxoerx/Magisk-Bangla-Font/main/updater.json
